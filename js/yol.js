@@ -1,0 +1,47 @@
+/* Yaya yol ağı, en kısa yol ve adım adım tarif */
+import {VERI} from './veri.js';
+import {BINALAR, KUZEY, DOGU, RAD, binada, dogruya, uz} from './geo.js';
+import {kisa, BINA} from './birimler.js';
+const YAYA = 70; // metre/dakika
+let A = null;
+function ag() { const S = []; VERI.yollar.forEach(r => { for (let i = 1; i < r.p.length; i++) S.push({a: r.p[i - 1], b: r.p[i], w: r.w, t: [0, 1]}); });
+  /* kesişimler ve bir yolun ucunun ötekine değdiği yerler */
+  for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) { const p = S[i], q = S[j], pay = (p.w + q.w) / 2 + 2; if (Math.min(p.a[0], p.b[0]) > Math.max(q.a[0], q.b[0]) + pay || Math.min(q.a[0], q.b[0]) > Math.max(p.a[0], p.b[0]) + pay || Math.min(p.a[1], p.b[1]) > Math.max(q.a[1], q.b[1]) + pay || Math.min(q.a[1], q.b[1]) > Math.max(p.a[1], p.b[1]) + pay) continue;
+    const ux = p.b[0] - p.a[0], uz_ = p.b[1] - p.a[1], vx = q.b[0] - q.a[0], vz = q.b[1] - q.a[1], k = ux * vz - uz_ * vx; if (Math.abs(k) > 1e-6) { const s = ((q.a[0] - p.a[0]) * vz - (q.a[1] - p.a[1]) * vx) / k, t = ((q.a[0] - p.a[0]) * uz_ - (q.a[1] - p.a[1]) * ux) / k; if (s >= 0 && s <= 1 && t >= 0 && t <= 1) { p.t.push(s); q.t.push(t); } }
+    for (const [x, y] of [[p, q], [q, p]]) for (const [u, c] of [[0, x.a], [1, x.b]]) { const d = dogruya(c[0], c[1], y.a, y.b); if (d.d < pay) { y.t.push(d.t); (x.bag ||= []).push([u, d]); } } }
+  const N = [], izg = new Map(), E = [], dugum = (x, z) => { const kx = Math.round(x / 1.2), kz = Math.round(z / 1.2); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const n of izg.get(kx + i + ',' + (kz + j)) || []) if (Math.hypot(N[n][0] - x, N[n][1] - z) < 1.2) return n; N.push([x, z]); E.push([]); const a = kx + ',' + kz; if (!izg.has(a)) izg.set(a, []); izg.get(a).push(N.length - 1); return N.length - 1; };
+  const bagla = (a, b) => { if (a === b || E[a].some(e => e.n === b)) return; const d = uz(N[a], N[b]); E[a].push({n: b, d}); E[b].push({n: a, d}); };
+  for (const s of S) { const n = Math.ceil(uz(s.a, s.b) / 12); for (let i = 1; i < n; i++) s.t.push(i / n); let o = null; for (const u of [...new Set(s.t)].sort((a, b) => a - b)) { const m = dugum(s.a[0] + (s.b[0] - s.a[0]) * u, s.a[1] + (s.b[1] - s.a[1]) * u); if (o !== null) bagla(o, m); o = m; } }
+  for (const s of S) for (const [u, d] of s.bag || []) { const c = u ? s.b : s.a; bagla(dugum(...c), dugum(d.x, d.z)); }
+  const par = new Int32Array(N.length).fill(-1); let en = 0, enN = 0, p = 0; for (let i = 0; i < N.length; i++) if (par[i] < 0) { const q = [i]; par[i] = p; let c = 0; while (q.length) { const a = q.pop(); c++; for (const e of E[a]) if (par[e.n] < 0) { par[e.n] = p; q.push(e.n); } } if (c > enN) { enN = c; en = p; } p++; }
+  return {N, E, ana: i => par[i] === en}; }
+/* Bina hedefse duvarına en yakın düğüm, noktaysa kendisine en yakın düğüm */
+function yakinDugum(k, id) { let en = 1e9, r = -1; const D = id ? BINALAR[id].p.flatMap(([P]) => P.map((p, i) => [p, P[(i + 1) % P.length]])) : null; A.N.forEach((n, i) => { if (!A.ana(i)) return; let d = uz(n, k); if (D) { let m = 1e9; for (const [a, b] of D) m = Math.min(m, dogruya(n[0], n[1], a, b).d); d = d * .15 + m; } if (d < en) { en = d; r = i; } }); return r; }
+const incelt = (P, e) => { if (P.length < 3) return P; let en = 0, i = 0; const a = P[0], b = P.at(-1); for (let k = 1; k < P.length - 1; k++) { const d = dogruya(...P[k], a, b).d; if (d > en) { en = d; i = k; } } return en > e ? [...incelt(P.slice(0, i + 1), e).slice(0, -1), ...incelt(P.slice(i), e)] : [a, b]; };
+const kirp = (P, id) => { if (!id) return P; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], n = Math.max(1, Math.ceil(uz(a, b))); for (let j = 0; j <= n; j++) { const q = [a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]; if (binada(...q) !== id) return [q, ...P.slice(i)]; } } return P; };
+export const uzunluk = P => P.reduce((t, p, i) => i ? t + uz(p, P[i - 1]) : 0, 0);
+/* bas: [x,z], hedef: bina kimliği */
+export function tarif(bas, hedef) { A ||= ag(); const ic = binada(...bas); if (ic === hedef) return {ayni: true}; const s = yakinDugum(bas, ic), h = yakinDugum(BINALAR[hedef].m, hedef), n = A.N.length, D = new Float64Array(n).fill(1e18), on = new Int32Array(n).fill(-1), Y = [[0, s]]; D[s] = 0;
+  const it = (d, i) => { Y.push([d, i]); let k = Y.length - 1; while (k) { const u = (k - 1) >> 1; if (Y[u][0] <= Y[k][0]) break; [Y[u], Y[k]] = [Y[k], Y[u]]; k = u; } }, cek = () => { const r = Y[0], l = Y.pop(); if (Y.length) { Y[0] = l; let k = 0; for (;;) { let m = k; for (const c of [2 * k + 1, 2 * k + 2]) if (c < Y.length && Y[c][0] < Y[m][0]) m = c; if (m === k) break; [Y[m], Y[k]] = [Y[k], Y[m]]; k = m; } } return r; };
+  while (Y.length) { const [d, i] = cek(); if (d > D[i]) continue; if (i === h) break; for (const e of A.E[i]) { const q = d + e.d; if (q < D[e.n]) { D[e.n] = q; on[e.n] = i; it(q, e.n); } } }
+  if (D[h] > 1e17) return null; let P = []; for (let i = h; i >= 0; i = on[i]) P.unshift(A.N[i]);
+  /* başlangıç: noktadan yola; varış: hedefin en yakın duvarı */
+  const son = P.at(-1); let en = 1e9, v = son; for (const [Q] of BINALAR[hedef].p) for (let i = 0; i < Q.length; i++) { const d = dogruya(...son, Q[i], Q[(i + 1) % Q.length]); if (d.d < en) { en = d.d; v = [d.x, d.z]; } }
+  P = [bas, ...P, v].filter((p, i, L) => !i || uz(p, L[i - 1]) > .3); P = kirp(P, ic); const uzun = uzunluk(P); return {p: P, uzun, dk: Math.max(1, Math.round(uzun / YAYA)), ic, hedef, adim: adimlar(P, ic, hedef)}; }
+const YON = ['Kuzeye', 'Kuzeydoğuya', 'Doğuya', 'Güneydoğuya', 'Güneye', 'Güneybatıya', 'Batıya', 'Kuzeybatıya'], yonAd = (a, b) => { const u = b[0] - a[0], v = b[1] - a[1]; return YON[Math.round(((Math.atan2(u * DOGU[0] + v * DOGU[1], u * KUZEY[0] + v * KUZEY[1]) / RAD) + 360) % 360 / 45) % 8]; };
+const sokak = (a, b) => { const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; let en = 9, n = ''; for (const r of VERI.yollar) if (r.n) for (let i = 1; i < r.p.length; i++) { const d = dogruya(x, z, r.p[i - 1], r.p[i]).d; if (d < en) { en = d; n = r.n; } } return n.replace(/Sok\.$/, 'Sokağı').replace(/Cad\.$/, 'Caddesi'); };
+const yakinB = (q, haric) => { let en = 48, r = null; for (const id in BINALAR) { if (!BINA[id] || haric.includes(id) || /hali|isi|hangar/.test(id)) continue; for (const [P] of BINALAR[id].p) for (let j = 0; j < P.length; j++) { const d = dogruya(...q, P[j], P[(j + 1) % P.length]).d; if (d < en) { en = d; r = id; } } } return r && kisa(r); };
+const KAVSAK = VERI.yollar.filter(r => r.p.length > 5 && uz(r.p[0], r.p.at(-1)) < 1).map(r => { const L = r.p.slice(1), c = [0, 1].map(k => L.reduce((t, q) => t + q[k], 0) / L.length), R = L.map(q => uz(q, c)); return {c, r: Math.max(...R), o: Math.min(...R)}; }).filter(k => k.r < 32 && k.o > k.r * .72);
+const aci = (a, b, c) => { const ux = b[0] - a[0], uz_ = b[1] - a[1], vx = c[0] - b[0], vz = c[1] - b[1]; return Math.atan2(ux * vz - uz_ * vx, ux * vx + uz_ * vz) / RAD; };
+/* Her adım: {t: metin, i: simge, m: adımın uzunluğu, b: yol başından uzaklığı, p: yeri, y: yanındaki bina, n: sokak} */
+function adimlar(P, ic, hedef) { const haric = [ic, hedef]; let Q = incelt(P, 7).filter((p, i, L) => !i || uz(p, L[i - 1]) > 1).map(p => ({p}));
+  for (const k of KAVSAK) { const y = q => uz(q.p, k.c) < k.r + 9, a = Q.findIndex(y); if (a <= 0) continue; let b = a; while (b + 1 < Q.length && y(Q[b + 1])) b++; if (b < Q.length - 1 && b > a) Q.splice(a, b - a + 1, {p: k.c, kav: true}); }
+  for (let i = 1; i < Q.length - 2; i++) { const a = aci(Q[i - 1].p, Q[i].p, Q[i + 1].p), b = aci(Q[i].p, Q[i + 1].p, Q[i + 2].p); if (!Q[i].kav && !Q[i + 1].kav && uz(Q[i].p, Q[i + 1].p) < 24 && a * b < 0 && Math.abs(a + b) < 30) { Q.splice(i, 2); i = Math.max(0, i - 2); } }
+  const L = []; if (Q.length > 1) { let m = uz(Q[0].p, Q[1].p), s = {t: `${yonAd(Q[0].p, Q[1].p)} doğru yürüyün`, i: 'duz', p: Q[0].p, n: sokak(Q[0].p, Q[1].p)}; const bitir = () => { s.m = m; L.push(s); };
+    for (let i = 1; i < Q.length - 1; i++) { const b = Q[i].p, c = Q[i + 1].p, a = aci(Q[i - 1].p, b, c), d = uz(b, c), n = Math.abs(a), y = a > 0 ? 'sağa' : 'sola'; if (Q[i].kav || n > 38 && (d > 9 || i === Q.length - 2)) { bitir(); s = {t: Q[i].kav ? n < 32 ? 'Döner kavşaktan düz geçin' : `Döner kavşaktan ${y} dönün` : n > 135 ? 'Geri dönün' : `${y[0].toUpperCase() + y.slice(1)} dönün`, i: Q[i].kav && n < 32 ? 'duz' : a > 0 ? 'sag' : 'sol', p: b, y: Q[i].kav ? null : yakinB(b, haric), n: sokak(b, c)}; m = d; } else m += d; } bitir(); }
+  const R = []; for (const a of L) if (R.length && a.m < 9 && a !== L.at(-1)) R.at(-1).m += a.m; else R.push(a);
+  if (ic) R.unshift({t: BINA[ic] ? `${kisa(ic)} binasından çıkın` : 'Binadan çıkın', i: 'cik', p: P[0], m: 0});
+  const a = P.at(-2), b = P.at(-1), n = BINALAR[hedef].m; let y = 'karşınızda'; if (a) { const k = ((b[0] - a[0]) * (n[1] - a[1]) - (b[1] - a[1]) * (n[0] - a[0])) / (uz(a, b) || 1); if (Math.abs(k) > 6) y = k > 0 ? 'sağınızda' : 'solunuzda'; } R.push({t: `${kisa(hedef)} ${y}`, i: 'son', p: b, m: 0});
+  let t = 0; for (const s of R) { s.b = t; t += s.m; } const u = uzunluk(P), o = t ? u / t : 1; for (const s of R) { s.b *= o; s.m *= o; } return R; }
+/* Yol üstünde ilerleme: {b: baştan uzaklık, d: yoldan sapma} */
+export function ilerleme(P, k) { let en = 1e9, r = 0, t = 0; for (let i = 1; i < P.length; i++) { const d = dogruya(...k, P[i - 1], P[i]), L = uz(P[i - 1], P[i]); if (d.d < en) { en = d.d; r = t + d.t * L; } t += L; } return {b: r, d: en}; }

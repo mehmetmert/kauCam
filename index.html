@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kampüs Rehberi: Kafkas Üniversitesi</title>
+<meta name="description" content="Kamerayı binaya doğrultun, adını görün. Gideceğiniz yeri yazın, yolu adım adım tarif edelim.">
+<meta name="theme-color" content="#0b2b33">
+<link rel="icon" href="simge.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="stil.css">
+<script type="module" src="js/ana.js"></script>
+</head>
+<body data-ekran="giris">
+<main id="giris">
+  <div class="gk">
+    <p class="ust-ad">Kafkas Üniversitesi, Paşaçayırı Kampüsü</p>
+    <h1>Kampüs Rehberi</h1>
+    <p class="ac">Kamerayı bir binaya doğrultun, hangi birim olduğunu görün. Gideceğiniz yeri yazın, yolu adım adım tarif edelim.</p>
+    <button class="ana" id="kameraAc" type="button">Kamerayı aç</button>
+    <button class="kutu" id="girisAra" type="button">Nereye gitmek istiyorsunuz?</button>
+    <button class="duz" id="haritaAc" type="button">Haritaya bakın</button>
+    <p class="gizlilik">Kamera, konum ve yön izni istenecek. Görüntü ve konumunuz telefonunuzdan çıkmaz.</p>
+  </div>
+</main>
+
+<div id="sahne" hidden>
+  <video id="video" playsinline muted autoplay></video>
+  <canvas id="harita" tabindex="0" role="application" aria-label="Kampüs haritası. Ok tuşlarıyla gezilir, artı ve eksiyle yakınlaşır."></canvas>
+  <canvas id="cizim" aria-hidden="true"></canvas>
+  <div id="etiketler"></div>
+  <div id="nisan" aria-hidden="true"></div>
+  <div id="igne" aria-hidden="true"><svg viewBox="0 0 40 52" width="40" height="52"><path d="M20 50S37 31 37 18.500A17 17 0 0 0 3 18.500C3 31 20 50 20 50z" fill="#d2622a" stroke="#fff" stroke-width="3"/><circle cx="20" cy="18.500" r="6" fill="#fff"/></svg></div>
+  <button id="donOk" type="button" hidden></button>
+
+  <header id="ust">
+    <button class="kutu" id="araAc" type="button">Nereye gitmek istiyorsunuz?</button>
+    <p id="uyari" role="status" hidden></p>
+  </header>
+
+  <div id="yanlar">
+    <button id="degis" type="button"></button>
+    <button id="yerim" type="button"></button>
+  </div>
+
+  <section id="alt" aria-live="polite"></section>
+</div>
+
+<dialog id="ara" aria-label="Yer arama">
+  <form class="arabas"><input id="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Bina, fakülte ya da bölüm yazın" aria-label="Gideceğiniz yer"><button type="button" class="duz">Kapat</button></form>
+  <div id="sonuc"></div>
+</dialog>
+<noscript>Bu rehberin çalışması için tarayıcınızda JavaScript açık olmalıdır.</noscript>
+</body>
+</html>
