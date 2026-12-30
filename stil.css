@@ -71,6 +71,7 @@ body:not([data-ekran=giris]) #giris{display:none}
 /* ekran durumları */
 [data-ekran=kamera] #harita,[data-ekran=harita] :is(#video,#cizim,#etiketler,#nisan,#donOk),[data-ekran=konum] :is(#video,#cizim,#etiketler,#nisan,#donOk,#yanlar){display:none}
 body:not([data-ekran=konum]) #igne,body[data-liste] :is(#yanlar,#donOk){display:none}
+[data-ekran=kamera] #alt h2{font-size:27px}[data-ekran=harita] #sesDugme{display:none}
 [data-ekran=kamera] #alt{background:rgba(255,255,255,.96)}
 @media (min-width:900px){#alt{border-radius:20px;bottom:16px}}
 @media (max-height:480px){#alt{max-height:72%;max-width:400px;margin:0 0 0 auto}#yanlar{right:auto;left:12px;bottom:14px}#ust{margin:0;max-width:calc(100% - 420px)}}

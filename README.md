@@ -2,7 +2,7 @@
 
 Kafkas Üniversitesi Paşaçayırı Kampüsü için telefonda çalışan bir rehber. Uygulama kurmak gerekmez, tarayıcıda açılır.
 
-- **Kamera:** Telefonu bir binaya doğrulttuğunuzda binanın adı, içindeki bölümler ve uzaklığı görünür.
+- **Kamera:** Telefonu bir binaya doğrulttuğunuzda binanın adı, içindeki bölümler ve uzaklığı görünür, adı sesli söylenir.
 - **Arama:** Bina, fakülte ya da bölüm adı yazılır. Küçük yazım yanlışları sorun olmaz.
 - **Yol tarifi:** En kısa yaya yolu haritada, kamera görüntüsünde ve adım adım yazıyla gösterilir. İstenirse sesli okunur.
 - **İçeriden kullanım:** GPS binanın içinde zayıfsa yer haritadan, kat düğmelerden seçilir.
